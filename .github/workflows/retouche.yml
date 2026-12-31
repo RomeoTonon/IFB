@@ -1,0 +1,40 @@
+# Sert une seule fois : une petite retouche de la page, puis ce fichier est supprime.
+name: Retoucher la page
+on:
+  push:
+    paths: ['.github/workflows/retouche.yml']
+permissions:
+  contents: write
+jobs:
+  retouche:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" site
+          cd site
+          python3 - <<'FIN'
+          import hashlib
+          P=[(".hero.pa{background:var(--bg);",
+          ".hero.pa{padding-bottom:calc(126px + min(var(--hh)*.8,60vw));background:var(--bg);"),
+          ("H = $('hero');\n",
+          "H = $('hero'), hp = mp || duType(v.av);\n"),
+          ("(pa ? ' pa' : mp ? '' : ' aile'); H.style.setProperty('--img', `url(\"${mp || IMG[hk]}\")`); if (pa) {",
+          "(pa || hp ? ' pa' : ' aile'); H.style.setProperty('--img', `url(\"${hp || IMG[hk]}\")`); if (hp) entier(hp, H); else if (pa) {"),
+          ("$('ft-c').textContent = (mp ? monCredit(v) ?",
+          "$('ft-c').textContent = (hp ? mp && monCredit(v) ?"),
+          ("function rendre() {",
+          "/* sa photo en ouverture, sur téléphone : l'avion entier, dans les proportions de l'image */\nconst entier = (u, H) => { const f = q => { H.classList.toggle('pa', q < 1.05); H.style.setProperty('--hs', '104%'); H.style.setProperty('--hh', (104 * q).toFixed(1) + 'vw'); }, i = new Image(); f(entier[u] || .5625); i.onload = () => { entier[u] = i.height / i.width; if (H.style.getPropertyValue('--img').includes(u)) f(entier[u]); }; i.src = u; };\nfunction rendre() {")]
+          for f,h in (('index.html','c4a672363fea6062'),('vol/index.html','24106136b4507efb')):
+            s=open(f,encoding='utf8',newline='').read()
+            for a,b in P:
+              assert s.count(a)==1
+              s=s.replace(a,b)
+            assert hashlib.sha256(s.encode()).hexdigest()[:16]==h
+            open(f,'w',encoding='utf8',newline='').write(s)
+          FIN
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Avion entier en haut de la page passager"
+          git push -q
