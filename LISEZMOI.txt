@@ -1,0 +1,46 @@
+IN FLIGHT : la page des pilotes, celle des passagers et l'app en vol
+
+index.html   L'accueil des PILOTES : chacun y prépare ses vols
+vol/         La page des PASSAGERS : elle n'ouvre que le briefing reçu
+photos/      Tes photos d'avions, vide au départ (voir plus bas)
+voix2/       La voix du guide, un fichier par lieu (fr et en)
+pax/         In flight PAX : l'app qui suit le vol au GPS, sans réseau
+
+METTRE EN LIGNE
+  Dépose le dossier in-flight sur un hébergement en https (Netlify, GitHub Pages ou ton propre site).
+  Garde tous les éléments ensemble : ils se trouvent grâce à cela.
+
+GITHUB PAGES
+  1. Le dépôt public IFB existe déjà : github.com/RomeoTonon/IFB
+  2. « Add file », « Upload files ». GitHub accepte 100 fichiers à la fois, donc en quatre envois, chacun validé :
+     a) tout sauf voix2 et pax
+     b) le dossier voix2
+     c) le dossier pax, après en avoir sorti son dossier carte
+     d) ouvre pax sur GitHub, puis « Add file » là, et glisse le dossier carte
+  3. Settings, Pages, « Deploy from a branch », branche main, dossier / (root), Save.
+  4. Une ou deux minutes plus tard : https://romeotonon.github.io/IFB/
+  Tout ce qui est dans le dépôt est public, le dossier photos/ aussi.
+
+LES DEUX LIENS
+  Pilotes    : https://romeotonon.github.io/IFB/
+  Passagers  : https://romeotonon.github.io/IFB/vol/#b...   (un par vol, créé par le pilote)
+  Sans la partie après #, la page des passagers demande de contacter le pilote.
+
+UTILISER
+  1. Le pilote ouvre l'accueil, donne son nom et son école.
+  2. Il importe un navlog ForeFlight ou tape une route, puis ajoute ses passagers.
+  3. « Lien et QR passagers » : il copie le lien ou envoie l'image avec le code QR.
+  4. Les passagers n'ont besoin d'aucun compte.
+
+PHOTOS PAR DÉFAUT, POUR TOUT LE MONDE
+  Mets une photo par avion dans photos/, avec l'immatriculation pour nom : F-GUVM.jpg (ou .webp, .png).
+  Elle s'affiche alors dans tous les vols avec cet avion, chez les passagers aussi, par lien et par QR.
+  Le crédit s'écrit dans photos/credits.txt, une ligne par avion : F-GUVM = Nom du photographe
+  Mets des photos que tu as prises, ou dont l'auteur est d'accord.
+
+BON À SAVOIR
+  Le lien contient le briefing entier : noms des passagers, date, lieu. Envoie-le seulement à eux.
+  Les vols de chaque pilote sont gardés dans son navigateur, pas sur le site.
+  Si tu mets à jour pax/, change aussi le numéro de version dans pax/sw.js.
+
+Pour le confort des passagers. Pas pour la navigation. Le briefing du pilote passe toujours avant.
