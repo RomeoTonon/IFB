@@ -54,7 +54,7 @@ dt{font-size:14px;color:var(--muted);line-height:1.35}dd{margin:0}
 .ti .hi{font-size:clamp(18px,2vw,22px);margin-bottom:14px}.ti .dt{margin-top:18px;font-size:clamp(17px,1.7vw,20px);color:#ffffffe0}
 .hero.pa .im{background-position:center 62%}
 @media(max-width:760px){.hero.aile .im{background:var(--img) 60% 0/auto 138%}.hero.aile .im::after{background:linear-gradient(180deg,var(--jour) 0,color-mix(in srgb,var(--jour) 84%,transparent) 22%,color-mix(in srgb,var(--ciel2) 70%,transparent) 40%,transparent 57%)}
-.hero.pa{background:var(--bg);--haut:calc(100% - 126px - var(--hh))}.hero.pa .im{background:var(--img) 50% calc(100% - 126px)/var(--hs) auto no-repeat,linear-gradient(var(--ciel2) 0 62%,var(--bg) 62%)}
+.hero.pa{padding-bottom:calc(126px + min(var(--hh)*.8,60vw));background:var(--bg);--haut:calc(100% - 126px - var(--hh))}.hero.pa .im{background:var(--img) 50% calc(100% - 126px)/var(--hs) auto no-repeat,linear-gradient(var(--ciel2) 0 62%,var(--bg) 62%)}
 .hero.pa .im::after{background:linear-gradient(180deg,var(--jour) 0,var(--ciel2) var(--haut),transparent calc(var(--haut) + 118px))}}
 
 /* ---------- billets ---------- */
@@ -3352,14 +3352,16 @@ function langue() {
   document.querySelectorAll('[data-en]').forEach(e => { e.dataset.fr ??= e.textContent; e.textContent = t(e.dataset.fr, e.dataset.en); });
   document.querySelectorAll('.lg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
 }
+/* sa photo en ouverture, sur téléphone : l'avion entier, dans les proportions de l'image */
+const entier = (u, H) => { const f = q => { H.classList.toggle('pa', q < 1.05); H.style.setProperty('--hs', '104%'); H.style.setProperty('--hh', (104 * q).toFixed(1) + 'vw'); }, i = new Image(); f(entier[u] || .5625); i.onload = () => { entier[u] = i.height / i.width; if (H.style.getPropertyValue('--img').includes(u)) f(entier[u]); }; i.src = u; };
 function rendre() {
   const v = V = courant(), W = v.W, A = avion(v.av), E = ECOLES[v.ec], mp = maPhoto(v); if (!EXPORT) { sonder(v.reg); sonder(MODELE[v.av]); }
   langue(); document.body.classList.toggle('bas', v.ec === 'bas');
   const C = vue(v), {end, fin, boucle, phare, titre} = C; ({T, S, z, d0} = C);
   const alt = Math.max(...T.map(p => p.alt)), nmTot = parseFloat(W.dist) || T.reduce((s, p, i) => s + (i ? dist(T[i-1], p) : 0), 0);
 
-  const hk = v.av === 'DA40' || !A.photo ? 'wing' : A.photo, pa = !mp && hk !== 'wing', H = $('hero');
-  H.className = 'hero' + (pa ? ' pa' : mp ? '' : ' aile'); H.style.setProperty('--img', `url("${mp || IMG[hk]}")`); if (pa) { H.style.setProperty('--hs', CADRE[hk][0]); H.style.setProperty('--hh', CADRE[hk][1]); }
+  const hk = v.av === 'DA40' || !A.photo ? 'wing' : A.photo, pa = !mp && hk !== 'wing', H = $('hero'), hp = mp || duType(v.av);
+  H.className = 'hero' + (pa || hp ? ' pa' : ' aile'); H.style.setProperty('--img', `url("${hp || IMG[hk]}")`); if (hp) entier(hp, H); else if (pa) { H.style.setProperty('--hs', CADRE[hk][0]); H.style.setProperty('--hh', CADRE[hk][1]); }
   const pr = v.pax.filter(n => !sansNom(n)).map(n => n.split(' ')[0]); $('h-rt').textContent = titre;
   $('h-hi').textContent = t('Bienvenue à bord', 'Welcome on board') + (pr.length ? ', ' + (pr.length > 1 ? pr.slice(0, -1).join(', ') + t(' et ', ' and ') + pr[pr.length-1] : pr[0]) : '');
   $('h-dt').textContent = `${jour(d0, z)}, ${t('départ à', 'departure at')} ${hm(d0, z)}`;
@@ -3477,7 +3479,7 @@ function rendre() {
   avance();
 
   $('e-w').textContent = mot(v); $('e-s').textContent = [v.pil, t('votre pilote', 'your pilot')].filter(Boolean).join(', ');
-  $('ft-c').textContent = (mp ? monCredit(v) ? t(`Photo d'ouverture : ${monCredit(v)}. `, `Opening photo: ${monCredit(v)}. `) : '' : t(`Photo d'ouverture : ${credit(hk)}. `, `Opening photo: ${credit(hk)}. `)) + t('Photos de Wikimedia Commons et de Flickr, sous licence libre, recadrées.', 'Photos from Wikimedia Commons and Flickr, under free licences, cropped.') + ' ' + t('Voix du guide : voix de synthèse Supertonic 3.', 'Guide’s voice: Supertonic 3 synthetic voice.');
+  $('ft-c').textContent = (hp ? mp && monCredit(v) ? t(`Photo d'ouverture : ${monCredit(v)}. `, `Opening photo: ${monCredit(v)}. `) : '' : t(`Photo d'ouverture : ${credit(hk)}. `, `Opening photo: ${credit(hk)}. `)) + t('Photos de Wikimedia Commons et de Flickr, sous licence libre, recadrées.', 'Photos from Wikimedia Commons and Flickr, under free licences, cropped.') + ' ' + t('Voix du guide : voix de synthèse Supertonic 3.', 'Guide’s voice: Supertonic 3 synthetic voice.');
 
   /* app en vol */
   $('l-a').href = $('h-px').href = v.paxUrl || lienPax(v, lang);
